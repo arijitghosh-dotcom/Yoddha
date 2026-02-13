@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ translate('Consumer Market') }} 🛒</h1>
+
+<div class="row">
+    <div class="col-md-9">
+        <h3>{{ translate('Available Fresh Produce') }}</h3>
+        <div class="row">
+            {% for p in products %}
+                {% if p.quantity > 0 %}
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div style="height: 200px; overflow: hidden; background: #f8f9fa; display: flex; align-items: center; justify-content: center;">
+                            {% if p.image and p.image != 'default.jpg' %}
+                                <img src="{{ url_for('static', filename='product_images/' + p.image) }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ p.name }}">
+                            {% else %}
+                                <span class="fs-1">🍎</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">{{ translate(p.name) }}</h5>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-success fw-bold fs-5">₹{{ p.price }}/kg</span>
+                                <small class="text-muted">{{ translate('Stock') }}: {{ p.quantity }}</small>
+                            </div>
+                            <a href="/buy/{{ p.id }}" class="btn btn-success w-100">{{ translate('Buy Now') }}</a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="col-12 text-center text-muted py-5">
+                    <h4>{{ translate('No produce available.') }}</h4>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">{{ translate('My Orders') }}</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for order in orders %}
+                    <li class="list-group-item">
+                        <strong>{{ translate(order.product.name) }}</strong>
+                        <span class="badge bg-secondary float-end">{{ translate(order.status) }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

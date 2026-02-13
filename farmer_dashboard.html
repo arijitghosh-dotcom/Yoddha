@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ translate('Farmer Dashboard') }} 👨‍🌾</h1>
+        <span class="badge bg-success fs-6">{{ translate('Sales') }}: {{ sales }}</span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">➕ {{ translate('List New Produce') }}</h5>
+                </div>
+                <div class="card-body">
+                    <form action="/add_product" method="POST" enctype="multipart/form-data">
+                        <div class="mb-2">
+                            <label class="form-label">{{ translate('Product Name') }}</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <label class="form-label">{{ translate('Product Image') }}</label>
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col">
+                                <label class="form-label">{{ translate('Price (₹/kg)') }}</label>
+                                <input type="number" name="price" step="0.01" class="form-control" required>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">{{ translate('Quantity (kg)') }}</label>
+                                <input type="number" name="quantity" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ translate('Category') }}</label>
+                            <select name="category" class="form-select">
+                                <option value="Vegetable">{{ translate('Vegetable') }}</option>
+                                <option value="Fruit">{{ translate('Fruit') }}</option>
+                                <option value="Grain">{{ translate('Grain') }}</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">{{ translate('Add to Market') }}</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4 border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">📈 {{ translate('AI Demand Check') }}</h5>
+                </div>
+                <div class="card-body">
+                    <form action="/check_forecast" method="POST" class="d-flex gap-2">
+                        <input type="text" name="product_check" class="form-control" placeholder="{{ translate('Crop name') }}">
+                        <button type="submit" class="btn btn-primary">{{ translate('Analyze') }}</button>
+                    </form>
+                    {% if forecast_result %}
+                    <div class="alert alert-info mt-3">
+                        <p class="mb-0"><strong>{{ translate(forecast_result.name) }}:</strong> {{ translate(forecast_result.trend) }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">📦 {{ translate('My Inventory') }}</h5>
+                </div>
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>{{ translate('Image') }}</th>
+                            <th>{{ translate('Item') }}</th>
+                            <th>{{ translate('Price') }}</th>
+                            <th>{{ translate('Stock') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td>
+                                {% if p.image %}
+                                <img src="{{ url_for('static', filename='product_images/' + p.image) }}" width="50" height="50" class="rounded object-fit-cover">
+                                {% else %}
+                                <span class="text-muted small">No Img</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ translate(p.name) }}</td>
+                            <td>₹{{ p.price }}</td>
+                            <td>{{ p.quantity }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted">{{ translate('No products listed.') }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
